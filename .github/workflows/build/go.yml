@@ -1,0 +1,49 @@
+name: Go - Build
+
+# This workflow compiles your Go code to make sure it builds without errors.
+
+on:
+  workflow_call:
+    inputs:
+      go-version:
+        description: "The version of Go to use (e.g. 1.26.2)"
+        type: string
+        default: "1.26.2"
+      working-directory:
+        description: "The root directory for your Go project"
+        type: string
+        default: "."
+      build-flags:
+        description: "Additional flags to pass to the build command"
+        type: string
+        default: ""
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+
+    steps:
+      # Checkout the repository
+      - name: Checkout the repository
+        uses: actions/checkout@v4
+
+      # Install the specified version of Go
+      - name: Setup go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ inputs.go-version }}
+          cache: true
+
+      # Build the dependencies listed in go.mod
+      - name: Build dependencies
+        working-directory: ${{ inputs.working-directory }}
+        run: |
+          go mod download
+
+      # Compile all packages in the project.
+      # The './...' means "this package and all sub-packages".
+      - name: Build
+        working-directory: ${{ inputs.working-directory }}
+        run: go build ${{ inputs.build-flags }} ./...
+      

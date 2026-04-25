@@ -1,0 +1,90 @@
+name: Go - Test
+
+# This workflow runs your Go test suite and reports coverage.
+
+on:
+  workflow_call:
+    inputs:
+      go-version:
+        description: "The version of Go to use (e.g. 1.26.2)"
+        type: string
+        default: "1.26.2"
+      working-directory:
+        description: "The root directory for your Go project"
+        type: string
+        default: "."
+      enable-race-detection:
+        description: "Enable race condition detection (recommended but slower)"
+        type: boolean
+        default: true
+      coverage-threshold:
+        description: "The minimum coverage percentage required to pass (0 to disable)"
+        type: number
+        default: 0
+      retention-days:
+        description: "The number of days to keep the coverage report (0 to keep forever)"
+        type: number
+        default: 7
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+
+    steps:
+      # Checkout the repository
+      - name: Checkout the repository
+        uses: actions/checkout@v4
+
+      # Install the specified version of Go
+      - name: Setup go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ inputs.go-version }}
+          cache: true
+
+      # Download the dependencies
+      - name: Download dependencies
+        working-directory: ${{ inputs.working-directory }}
+        run: go mod download
+
+      # Run the tests
+      # -race detects race conditions (concurrent code bugs) - highly recommended
+      - name: Run tests
+        working-directory: ${{ inputs.working-directory }}
+        run: go test \
+          ${{ inputs.enable-race-detection && '-race' || '' }} \
+          -coverprofile=coverage.out \
+          -covermode=atomic \
+          ./...
+
+      # Print a summary of test coverage to the workflow log
+      - name: Show coverage report
+        working-directory: ${{ inputs.working-directory }}
+        run: go tool cover -func=coverage.out
+
+      # Fail the workflow if coverage is below the threshold
+      - name: Enforce coverage threshold
+        if: ${{ inputs.coverage-threshold > 0 }}
+        working-directory: ${{ inputs.working-directory }}
+        run: |
+          COVERAGE=$(go tool cover -func=coverage.out | awk '/^total:/ {gsub("%", "", $3); print $3}')
+          echo "Total coverage: ${COVERAGE}%"
+          if (( $(echo "${COVERAGE} < ${{ inputs.coverage-threshold }}" | bc -l) )); then
+            echo "Coverage ${COVERAGE}% is below the required threshold of ${{ inputs.coverage-threshold }}%"
+            exit 1
+          fi
+          echo "Coverage ${COVERAGE}% meets the required threshold of ${{ inputs.coverage-threshold }}%"
+
+      # Upload the coverage report so that it can be viewed in the GitHub Actions UI
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: ${{ inputs.working-directory }}/coverage.out
+          retention-days: ${{ inputs.retention-days }}
+
+      # Clean up the coverage report
+      - name: Clean up coverage report
+        working-directory: ${{ inputs.working-directory }}
+        run: rm -f coverage.out

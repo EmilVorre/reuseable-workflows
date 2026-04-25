@@ -1,0 +1,52 @@
+name: Go - Lint
+
+# This workflow checks your Go code for style and formatting issues.
+# It uses golangci-lint, which bundles many linters including gofmt and go vet.
+
+on:
+  workflow_call:
+    inputs:
+      go-version:
+        description: "The version of Go to use (e.g. 1.26.2)"
+        type: string
+        default: "1.26.2"
+      golangci-lint-version:
+        description: "The version of golangci-lint to use (e.g. v1.65.0)"
+        type: string
+        default: "v1.65.0"
+      working-directory:
+        description: "The root directory for your Go project"
+        type: string
+        default: "."
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      # Checkout the repository
+      - name: Checkout the repository
+        uses: actions/checkout@v4
+
+      # Install the specified version of Go
+      - name: Setup go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ inputs.go-version }}
+          cache: true
+
+      # Run golangci-lint
+      # This checks formatting, imports, common mistakes, and code style.
+      - name: Run golangci-lint
+        uses: golangci/golangci-lint-action@v5
+        with:
+          version: ${{ inputs.golangci-lint-version }}
+          working-directory: ${{ inputs.working-directory }}
+
+      # Verify go.mod and go.sum are tidy
+      - name: Check go.mod and go.sum are tidy
+        working-directory: ${{ inputs.working-directory }}
+        run: |
+          go mod tidy
+          git diff --exit-code go.mod go.sum

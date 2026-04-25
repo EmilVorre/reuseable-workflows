@@ -1,0 +1,53 @@
+name: CI
+
+# This workflow runs automatically on pushes and pull requests.
+#
+# On pull requests:  lint → build → test         (no packaging)
+# On push to main:   lint → build → test → package (full pipeline)
+#
+# This means every PR is validated, but images are only published
+# when code is actually merged into the main branch.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # Check code style and formatting
+  lint:
+    uses: EmilVorre/reuseable-workflows/.github/workflows/lint/go.yml@v1
+    with:
+      go-version: "1.26.2"
+
+  # Make sure the code compiles (only runs if lint passes)
+  build:
+    uses: EmilVorre/reuseable-workflows/.github/workflows/build/go.yml@v1
+    needs: lint
+    with:
+      go-version: "1.26.2"
+
+  # Run all tests (only runs if build passes)
+  test:
+    uses: EmilVorre/reuseable-workflows/.github/workflows/test/go.yml@v1
+    needs: build
+    with:
+      go-version: "1.26.2"
+      enable-race-detection: true
+      # Optional: require at least 80% test coverage
+      # coverage-threshold: 80
+
+  # Build and push Docker image to GHCR
+  # Only runs on push to main — not on pull requests.
+  # Requires a Dockerfile to exist in the root of your repository.
+  package:
+    uses: EmilVorre/reuseable-workflows/.github/workflows/package/go.yml@v1
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    with:
+      go-version: "1.26.2"
+      dockerfile-path: "./Dockerfile"
+    permissions:
+      contents: read
+      packages: write
