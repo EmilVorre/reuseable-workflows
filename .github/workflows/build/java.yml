@@ -1,0 +1,55 @@
+name: Java - Build
+
+# This workflow builds Java projects with Maven or Gradle.
+
+on:
+  workflow_call:
+    inputs:
+      java-version:
+        description: "The Java version to use (e.g. 21)"
+        type: string
+        default: "21"
+      working-directory:
+        description: "The root directory for your Java project"
+        type: string
+        default: "."
+
+jobs:
+  build:
+    name: Build Java
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ inputs.java-version }}
+          cache: maven
+
+      - name: Build project
+        working-directory: ${{ inputs.working-directory }}
+        run: |
+          if [ -f "mvnw" ] || [ -f "pom.xml" ]; then
+            if [ -f "mvnw" ]; then
+              chmod +x ./mvnw
+              ./mvnw -B -ntp package -DskipTests
+            else
+              mvn -B -ntp package -DskipTests
+            fi
+          elif [ -f "gradlew" ] || [ -f "build.gradle" ] || [ -f "build.gradle.kts" ]; then
+            if [ -f "gradlew" ]; then
+              chmod +x ./gradlew
+              ./gradlew build -x test
+            else
+              echo "Gradle project found but no wrapper (gradlew) present."
+              echo "Please commit the Gradle wrapper for reproducible CI."
+              exit 1
+            fi
+          else
+            echo "No Maven or Gradle build file found."
+            exit 1
+          fi

@@ -1,0 +1,43 @@
+name: C++ - Build
+
+# This workflow compiles C++ source files to verify the project builds.
+
+on:
+  workflow_call:
+    inputs:
+      cpp-standard:
+        description: "C++ standard to compile with (e.g. c++23)"
+        type: string
+        default: "c++23"
+      compiler:
+        description: "C++ compiler binary (e.g. g++, clang++)"
+        type: string
+        default: "g++"
+      working-directory:
+        description: "The root directory for your C++ project"
+        type: string
+        default: "."
+
+jobs:
+  build:
+    name: Build C++
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@v4
+
+      - name: Install compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential
+
+      - name: Compile C++ sources
+        working-directory: ${{ inputs.working-directory }}
+        run: |
+          mapfile -t files < <(git ls-files '*.cpp' '*.cc' '*.cxx')
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No C++ files found, skipping build."
+            exit 0
+          fi
+          ${{ inputs.compiler }} -std=${{ inputs.cpp-standard }} -Wall -Wextra -Werror -fsyntax-only "${files[@]}"

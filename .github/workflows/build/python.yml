@@ -1,0 +1,42 @@
+name: Python - Build
+
+# This workflow verifies Python packages build successfully.
+
+on:
+  workflow_call:
+    inputs:
+      python-version:
+        description: "The Python version to use (e.g. 3.13)"
+        type: string
+        default: "3.13"
+      working-directory:
+        description: "The root directory for your Python project"
+        type: string
+        default: "."
+
+jobs:
+  build:
+    name: Build Python package
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ inputs.python-version }}
+          cache: pip
+
+      - name: Install build tools
+        run: pip install build
+
+      - name: Build package artifacts
+        working-directory: ${{ inputs.working-directory }}
+        run: |
+          if [ ! -f "pyproject.toml" ] && [ ! -f "setup.py" ]; then
+            echo "No pyproject.toml or setup.py found."
+            exit 1
+          fi
+          python -m build

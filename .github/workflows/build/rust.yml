@@ -1,0 +1,38 @@
+name: Rust - Build
+
+# This workflow builds Rust projects to verify they compile successfully.
+
+on:
+  workflow_call:
+    inputs:
+      rust-toolchain:
+        description: "The Rust toolchain to use (e.g. stable, beta, nightly)"
+        type: string
+        default: "stable"
+      working-directory:
+        description: "The root directory for your Rust project"
+        type: string
+        default: "."
+
+jobs:
+  build:
+    name: Build Rust
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ inputs.rust-toolchain }}
+
+      - name: Cache Cargo registry and build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ${{ inputs.working-directory }}
+
+      - name: Build
+        working-directory: ${{ inputs.working-directory }}
+        run: cargo build --all-targets --all-features
