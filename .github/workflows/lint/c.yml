@@ -1,0 +1,45 @@
+name: C - Lint
+
+# This workflow lints C projects with formatting and static analysis checks.
+
+on:
+  workflow_call:
+    inputs:
+      working-directory:
+        description: "The root directory for your C project"
+        type: string
+        default: "."
+
+jobs:
+  lint:
+    name: Lint C
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@v4
+
+      - name: Install lint tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-format cppcheck
+
+      - name: Check formatting
+        working-directory: ${{ inputs.working-directory }}
+        run: |
+          mapfile -t files < <(git ls-files '*.c' '*.h')
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No C files found, skipping format check."
+            exit 0
+          fi
+          clang-format --dry-run --Werror "${files[@]}"
+
+      - name: Run static analysis
+        working-directory: ${{ inputs.working-directory }}
+        run: |
+          mapfile -t files < <(git ls-files '*.c' '*.h')
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No C files found, skipping static analysis."
+            exit 0
+          fi
+          cppcheck --enable=all --error-exitcode=1 --inline-suppr "${files[@]}"

@@ -1,0 +1,39 @@
+name: JavaScript - Lint
+
+# This workflow runs ESLint for JavaScript projects.
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: "The Node.js version to use (e.g. 22)"
+        type: string
+        default: "22"
+      working-directory:
+        description: "The root directory for your JavaScript project"
+        type: string
+        default: "."
+
+jobs:
+  lint:
+    name: Lint JavaScript
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: npm
+          cache-dependency-path: ${{ inputs.working-directory }}/package-lock.json
+
+      - name: Install dependencies
+        working-directory: ${{ inputs.working-directory }}
+        run: npm ci
+
+      - name: Run ESLint
+        working-directory: ${{ inputs.working-directory }}
+        run: npx eslint . --ext .js,.jsx

@@ -1,0 +1,43 @@
+name: Rust - Lint
+
+# This workflow runs formatting and lint checks for Rust projects.
+
+on:
+  workflow_call:
+    inputs:
+      rust-toolchain:
+        description: "The Rust toolchain to use (e.g. stable, beta, nightly)"
+        type: string
+        default: "stable"
+      working-directory:
+        description: "The root directory for your Rust project"
+        type: string
+        default: "."
+
+jobs:
+  lint:
+    name: Lint Rust
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ inputs.rust-toolchain }}
+          components: rustfmt, clippy
+
+      - name: Cache Cargo registry and build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ${{ inputs.working-directory }}
+
+      - name: Check formatting
+        working-directory: ${{ inputs.working-directory }}
+        run: cargo fmt --all -- --check
+
+      - name: Run clippy
+        working-directory: ${{ inputs.working-directory }}
+        run: cargo clippy --all-targets --all-features -- -D warnings
