@@ -1,0 +1,46 @@
+name: CI
+
+# This workflow runs automatically on pushes and pull requests.
+#
+# On pull requests:  lint → build → test         (no packaging)
+# On push to main:   lint → build → test → package (full pipeline)
+#
+# Tests expect either a CMakeLists.txt + CTest setup or a Makefile with a `test` target.
+#
+# This means every PR is validated, but images are only published
+# when code is actually merged into the main branch.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    uses: EmilVorre/reuseable-workflows/.github/workflows/lint/c.yml@v1
+
+  build:
+    uses: EmilVorre/reuseable-workflows/.github/workflows/build/c.yml@v1
+    needs: lint
+    with:
+      c-standard: c17
+      compiler: gcc
+
+  test:
+    uses: EmilVorre/reuseable-workflows/.github/workflows/test/c.yml@v1
+    needs: build
+    with:
+      c-standard: c17
+      compiler: gcc
+
+  package:
+    uses: EmilVorre/reuseable-workflows/.github/workflows/package/c.yml@v1
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    with:
+      c-standard: c17
+      dockerfile-path: "./Dockerfile"
+    permissions:
+      contents: read
+      packages: write

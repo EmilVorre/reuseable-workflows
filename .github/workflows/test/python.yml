@@ -1,0 +1,88 @@
+name: Python - Test
+
+# This workflow runs your Python test suite and reports coverage (pytest + pytest-cov).
+
+on:
+  workflow_call:
+    inputs:
+      python-version:
+        description: "The Python version to use (e.g. 3.14)"
+        type: string
+        default: "3.14"
+      working-directory:
+        description: "The root directory for your Python project"
+        type: string
+        default: "."
+      coverage-threshold:
+        description: "The minimum coverage percentage required to pass (0 to disable)"
+        type: number
+        default: 0
+      retention-days:
+        description: "The number of days to keep the coverage report (0 to keep forever)"
+        type: number
+        default: 7
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ inputs.python-version }}
+          cache: pip
+
+      - name: Install project and test tools
+        working-directory: ${{ inputs.working-directory }}
+        run: |
+          pip install pytest pytest-cov
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
+          if [ -f pyproject.toml ] || [ -f setup.py ]; then
+            pip install .
+          fi
+
+      - name: Run tests
+        working-directory: ${{ inputs.working-directory }}
+        run: pytest --cov --cov-report=term --cov-report=xml:coverage.xml
+
+      - name: Enforce coverage threshold
+        if: ${{ inputs.coverage-threshold > 0 }}
+        working-directory: ${{ inputs.working-directory }}
+        run: |
+          if [ ! -f coverage.xml ]; then
+            echo "coverage.xml not found; ensure pytest-cov ran successfully."
+            exit 1
+          fi
+          python - <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+          threshold = float("${{ inputs.coverage-threshold }}")
+          root = ET.parse("coverage.xml").getroot()
+          line_rate = float(root.attrib.get("line-rate", "0")) * 100
+          print(f"Total line coverage: {line_rate:.2f}%")
+          if line_rate < threshold:
+              print(f"Coverage {line_rate:.2f}% is below the required threshold of {threshold}%")
+              sys.exit(1)
+          print(f"Coverage {line_rate:.2f}% meets the required threshold of {threshold}%")
+          PY
+
+      - name: Upload coverage report
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: ${{ inputs.working-directory }}/coverage.xml
+          retention-days: ${{ inputs.retention-days }}
+          if-no-files-found: ignore
+
+      - name: Clean up coverage report
+        if: always()
+        working-directory: ${{ inputs.working-directory }}
+        run: rm -f coverage.xml .coverage

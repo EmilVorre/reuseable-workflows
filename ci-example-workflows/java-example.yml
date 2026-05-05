@@ -1,0 +1,44 @@
+name: CI
+
+# This workflow runs automatically on pushes and pull requests.
+#
+# On pull requests:  lint → build → test         (no packaging)
+# On push to main:   lint → build → test → package (full pipeline)
+#
+# This means every PR is validated, but images are only published
+# when code is actually merged into the main branch.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    uses: EmilVorre/reuseable-workflows/.github/workflows/lint/java.yml@v1
+    with:
+      java-version: "21"
+
+  build:
+    uses: EmilVorre/reuseable-workflows/.github/workflows/build/java.yml@v1
+    needs: lint
+    with:
+      java-version: "21"
+
+  test:
+    uses: EmilVorre/reuseable-workflows/.github/workflows/test/java.yml@v1
+    needs: build
+    with:
+      java-version: "21"
+
+  package:
+    uses: EmilVorre/reuseable-workflows/.github/workflows/package/java.yml@v1
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    with:
+      java-version: "21"
+      dockerfile-path: "./Dockerfile"
+    permissions:
+      contents: read
+      packages: write

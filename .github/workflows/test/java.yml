@@ -1,0 +1,77 @@
+name: Java - Test
+
+# This workflow runs unit tests for Maven or Gradle projects.
+
+on:
+  workflow_call:
+    inputs:
+      java-version:
+        description: "The Java version to use (e.g. 21)"
+        type: string
+        default: "21"
+      working-directory:
+        description: "The root directory for your Java project"
+        type: string
+        default: "."
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@v4
+
+      - name: Detect build system
+        id: detect
+        working-directory: ${{ inputs.working-directory }}
+        run: |
+          if [ -f "mvnw" ] || [ -f "pom.xml" ]; then
+            echo "kind=maven" >> $GITHUB_OUTPUT
+          elif [ -f "gradlew" ] || [ -f "build.gradle" ] || [ -f "build.gradle.kts" ]; then
+            echo "kind=gradle" >> $GITHUB_OUTPUT
+          else
+            echo "No Maven or Gradle build file found."
+            exit 1
+          fi
+
+      - name: Setup Java (Maven)
+        if: ${{ steps.detect.outputs.kind == 'maven' }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ inputs.java-version }}
+          cache: maven
+
+      - name: Setup Java (Gradle)
+        if: ${{ steps.detect.outputs.kind == 'gradle' }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ inputs.java-version }}
+          cache: gradle
+
+      - name: Run tests (Maven)
+        if: ${{ steps.detect.outputs.kind == 'maven' }}
+        working-directory: ${{ inputs.working-directory }}
+        run: |
+          if [ -f "mvnw" ]; then
+            chmod +x ./mvnw
+            ./mvnw -B -ntp test
+          else
+            mvn -B -ntp test
+          fi
+
+      - name: Run tests (Gradle)
+        if: ${{ steps.detect.outputs.kind == 'gradle' }}
+        working-directory: ${{ inputs.working-directory }}
+        run: |
+          if [ -f "gradlew" ]; then
+            chmod +x ./gradlew
+            ./gradlew test
+          else
+            echo "Gradle project found but no wrapper (gradlew) present."
+            echo "Please commit the Gradle wrapper for reproducible CI."
+            exit 1
+          fi

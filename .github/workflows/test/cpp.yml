@@ -1,0 +1,52 @@
+name: C++ - Test
+
+# This workflow runs tests via CMake/CTest or a Makefile test target.
+
+on:
+  workflow_call:
+    inputs:
+      working-directory:
+        description: "The root directory for your C++ project"
+        type: string
+        default: "."
+      cpp-standard:
+        description: "C++ standard when compiling tests (e.g. c++23)"
+        type: string
+        default: "c++23"
+      compiler:
+        description: "C++ compiler binary (e.g. g++, clang++)"
+        type: string
+        default: "g++"
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build
+
+      - name: Run tests
+        working-directory: ${{ inputs.working-directory }}
+        run: |
+          if [ -f CMakeLists.txt ]; then
+            CPP_STD="${{ inputs.cpp-standard }}"
+            CXX_STD_NUM=$(echo "$CPP_STD" | sed -E 's/^c\+\+//')
+            cmake -S . -B build -G Ninja \
+              -DCMAKE_CXX_COMPILER="${{ inputs.compiler }}" \
+              -DCMAKE_CXX_STANDARD="${CXX_STD_NUM}"
+            cmake --build build
+            ctest --test-dir build --output-on-failure
+          elif [ -f Makefile ] && grep -qE '^test:' Makefile; then
+            make test
+          else
+            echo "No CMakeLists.txt or Makefile with a test target found."
+            echo "Add CMake + CTest or a Makefile rule named 'test'."
+            exit 1
+          fi

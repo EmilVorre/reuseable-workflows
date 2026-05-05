@@ -1,0 +1,27 @@
+name: Actionlint
+
+# Static checks for workflow YAML under .github/workflows (syntax, expressions,
+# action inputs/outputs, common security footguns).
+
+on:
+  push:
+    paths:
+      - ".github/workflows/**"
+      - "ci-example-workflows/**"
+  pull_request:
+    paths:
+      - ".github/workflows/**"
+      - "ci-example-workflows/**"
+
+jobs:
+  actionlint:
+    name: Lint workflows
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@v4
+
+      - name: Run actionlint
+        uses: docker://rhysd/actionlint:1.7.12
+        with:
+          args: -color

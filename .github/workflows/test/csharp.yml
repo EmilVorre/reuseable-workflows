@@ -1,0 +1,37 @@
+name: C# - Test
+
+# This workflow runs your .NET test projects.
+
+on:
+  workflow_call:
+    inputs:
+      dotnet-version:
+        description: "The .NET SDK version to use (e.g. 9.0.x)"
+        type: string
+        default: "9.0.x"
+      working-directory:
+        description: "The root directory for your C# project"
+        type: string
+        default: "."
+      build-configuration:
+        description: "Build configuration (Debug or Release)"
+        type: string
+        default: "Release"
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ inputs.dotnet-version }}
+
+      - name: Run tests
+        working-directory: ${{ inputs.working-directory }}
+        run: dotnet test --configuration "${{ inputs.build-configuration }}" --verbosity normal

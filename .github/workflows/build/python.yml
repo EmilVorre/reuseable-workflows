@@ -6,9 +6,9 @@ on:
   workflow_call:
     inputs:
       python-version:
-        description: "The Python version to use (e.g. 3.13)"
+        description: "The Python version to use (e.g. 3.14)"
         type: string
-        default: "3.13"
+        default: "3.14"
       working-directory:
         description: "The root directory for your Python project"
         type: string

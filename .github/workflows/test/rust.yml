@@ -1,0 +1,47 @@
+name: Rust - Test
+
+# This workflow runs your Rust test suite with cargo test.
+
+on:
+  workflow_call:
+    inputs:
+      rust-toolchain:
+        description: "The Rust toolchain to use (e.g. stable, beta, nightly)"
+        type: string
+        default: "stable"
+      working-directory:
+        description: "The root directory for your Rust project"
+        type: string
+        default: "."
+      release:
+        description: "Run tests in release mode (slower compile, faster tests)"
+        type: boolean
+        default: false
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ inputs.rust-toolchain }}
+
+      - name: Cache Cargo registry and build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ${{ inputs.working-directory }}
+
+      - name: Run tests
+        working-directory: ${{ inputs.working-directory }}
+        run: |
+          if [ "${{ inputs.release }}" = "true" ]; then
+            cargo test --all-features --release
+          else
+            cargo test --all-features
+          fi
