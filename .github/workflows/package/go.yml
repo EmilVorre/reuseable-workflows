@@ -24,7 +24,7 @@ on:
         type: string
         default: "1.26.2"
       dockerfile-path:
-        description: "Path to the Dockerfile in the student's repo"
+        description: "Path to the Dockerfile in the repository"
         type: string
         default: "./Dockerfile"
       context-path:
@@ -54,7 +54,7 @@ jobs:
     runs-on: ubuntu-latest
 
     # These permissions are required to push to GHCR using the built-in GITHUB_TOKEN.
-    # Students do not need to set up any secrets manually.
+    # No additional repository secrets are required.
     permissions:
       contents: read
       packages: write
@@ -70,15 +70,15 @@ jobs:
 
       # Determine the image name
       # Uses the input if provided, otherwise falls back to the repository name.
-      # e.g. ghcr.io/student-org/my-repo
+      # e.g. ghcr.io/my-org/my-repo
       - name: Set image name
         id: image
         run: |
           if [ -n "${{ inputs.image-name }}" ]; then
-            echo "name=ghcr.io/${{ github.repository_owner }}/${{ inputs.image-name }}" >> $GITHUB_OUTPUT
+            echo "name=ghcr.io/${{ github.repository_owner }}/${{ inputs.image-name }}" >> "$GITHUB_OUTPUT"
           else
             REPO_NAME=$(echo "${{ github.repository }}" | cut -d'/' -f2)
-            echo "name=ghcr.io/${{ github.repository_owner }}/${REPO_NAME}" >> $GITHUB_OUTPUT
+            echo "name=ghcr.io/${{ github.repository_owner }}/${REPO_NAME}" >> "$GITHUB_OUTPUT"
           fi
 
       # Generate image tags and labels automatically
@@ -112,7 +112,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       # Build the Docker image and push it to GHCR
-      # Uses the Dockerfile from the student's repository.
+      # Uses the Dockerfile from the repository.
       - name: Build and push image
         id: push
         uses: docker/build-push-action@v5
@@ -128,19 +128,21 @@ jobs:
           cache-to: type=gha,mode=max
           provenance: false
 
-      # Print a summary so students can easily find their image
+      # Print a summary so it's easy to find the image
       - name: Print image summary
         run: |
-          echo "## 📦 Package pushed to GHCR" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Image:** \`${{ steps.image.outputs.name }}\`" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Tags pushed:**" >> $GITHUB_STEP_SUMMARY
-          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
-          echo "${{ steps.meta.outputs.tags }}" >> $GITHUB_STEP_SUMMARY
-          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Pull your image:**" >> $GITHUB_STEP_SUMMARY
-          echo "\`\`\`bash" >> $GITHUB_STEP_SUMMARY
-          echo "docker pull ${{ steps.image.outputs.name }}:latest" >> $GITHUB_STEP_SUMMARY
-          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+          {
+            echo "## 📦 Package pushed to GHCR"
+            echo ""
+            echo "**Image:** \`${{ steps.image.outputs.name }}\`"
+            echo ""
+            echo "**Tags pushed:**"
+            echo "\`\`\`"
+            echo "${{ steps.meta.outputs.tags }}"
+            echo "\`\`\`"
+            echo ""
+            echo "**Pull your image:**"
+            echo "\`\`\`bash"
+            echo "docker pull ${{ steps.image.outputs.name }}:latest"
+            echo "\`\`\`"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -28,9 +28,9 @@ jobs:
         working-directory: ${{ inputs.working-directory }}
         run: |
           if [ -f "mvnw" ] || [ -f "pom.xml" ]; then
-            echo "kind=maven" >> $GITHUB_OUTPUT
+            echo "kind=maven" >> "$GITHUB_OUTPUT"
           elif [ -f "gradlew" ] || [ -f "build.gradle" ] || [ -f "build.gradle.kts" ]; then
-            echo "kind=gradle" >> $GITHUB_OUTPUT
+            echo "kind=gradle" >> "$GITHUB_OUTPUT"
           else
             echo "No Maven or Gradle build file found."
             exit 1
