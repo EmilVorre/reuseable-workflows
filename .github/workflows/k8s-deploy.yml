@@ -27,10 +27,6 @@ on:
         description: "kubectl version to install (e.g. v1.36.0)"
         type: string
         default: "v1.36.0"
-      insecure-skip-tls-verify:
-        description: "If true, skip TLS verify for the API server (use for k3s + public IP when CA in kubeconfig is wrong; less secure)"
-        type: boolean
-        default: false
     secrets:
       KUBECONFIG_B64:
         description: "Base64-encoded kubeconfig with real server IP"
@@ -52,12 +48,6 @@ jobs:
           mkdir -p ~/.kube
           echo "${{ secrets.KUBECONFIG_B64 }}" | base64 -d > ~/.kube/config
           chmod 600 ~/.kube/config
-
-      - name: Trust API without CA verification (optional)
-        if: ${{ inputs.insecure-skip-tls-verify }}
-        run: |
-          CLUSTER=$(kubectl config view --minify -o jsonpath='{.clusters[0].name}')
-          kubectl config set-cluster "$CLUSTER" --insecure-skip-tls-verify=true
 
       - name: Set image and wait for rollout
         run: |
