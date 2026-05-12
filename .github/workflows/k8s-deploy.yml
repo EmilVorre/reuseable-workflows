@@ -49,6 +49,9 @@ jobs:
           echo "${{ secrets.KUBECONFIG_B64 }}" | base64 -d > ~/.kube/config
           chmod 600 ~/.kube/config
 
+      - name: Debug kubeconfig API server line
+        run: grep -E '^\s*server:' ~/.kube/config || true
+
       - name: Set image and wait for rollout
         run: |
           CONTAINER="${{ inputs.container }}"
