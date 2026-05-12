@@ -1,0 +1,73 @@
+name: K8s - Deploy
+
+# Rolls out a new image to a Kubernetes deployment.
+# Caller must provide KUBECONFIG_B64: a base64-encoded kubeconfig
+# with the server address set to the real IP (not 127.0.0.1).
+
+on:
+  workflow_call:
+    inputs:
+      image:
+        description: "Full image reference to deploy (e.g. ghcr.io/org/app:latest)"
+        type: string
+        required: true
+      deployment:
+        description: "Kubernetes deployment name"
+        type: string
+        required: true
+      container:
+        description: "Container name inside the deployment (defaults to deployment name)"
+        type: string
+        default: ""
+      namespace:
+        description: "Kubernetes namespace"
+        type: string
+        default: "default"
+      kubectl-version:
+        description: "kubectl version to install (e.g. v1.36.0)"
+        type: string
+        default: "v1.36.0"
+    secrets:
+      KUBECONFIG_B64:
+        description: "Base64-encoded kubeconfig with real server IP"
+        required: true
+
+jobs:
+  deploy:
+    name: Deploy to K8s
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Install kubectl
+        uses: azure/setup-kubectl@v4
+        with:
+          version: ${{ inputs.kubectl-version }}
+
+      - name: Configure kubeconfig
+        run: |
+          mkdir -p ~/.kube
+          echo "${{ secrets.KUBECONFIG_B64 }}" | base64 -d > ~/.kube/config
+          chmod 600 ~/.kube/config
+
+      - name: Set image and wait for rollout
+        run: |
+          CONTAINER="${{ inputs.container }}"
+          if [ -z "$CONTAINER" ]; then
+            CONTAINER="${{ inputs.deployment }}"
+          fi
+          kubectl set image deployment/${{ inputs.deployment }} \
+            ${CONTAINER}=${{ inputs.image }} \
+            --namespace ${{ inputs.namespace }}
+          kubectl rollout status deployment/${{ inputs.deployment }} \
+            --namespace ${{ inputs.namespace }} \
+            --timeout=120s
+
+      - name: Print deploy summary
+        run: |
+          {
+            echo "## 🚀 Deployed to Kubernetes"
+            echo ""
+            echo "**Image:** \`${{ inputs.image }}\`"
+            echo "**Deployment:** \`${{ inputs.deployment }}\`"
+            echo "**Namespace:** \`${{ inputs.namespace }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
