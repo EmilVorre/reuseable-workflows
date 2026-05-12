@@ -18,24 +18,24 @@ on:
 
 jobs:
   lint:
-    uses: EmilVorre/reuseable-workflows/.github/workflows/lint/c.yml@v1
+    uses: EmilVorre/reuseable-workflows/.github/workflows/c-lint.yml@v1
 
   build:
-    uses: EmilVorre/reuseable-workflows/.github/workflows/build/c.yml@v1
+    uses: EmilVorre/reuseable-workflows/.github/workflows/c-build.yml@v1
     needs: lint
     with:
       c-standard: c17
       compiler: gcc
 
   test:
-    uses: EmilVorre/reuseable-workflows/.github/workflows/test/c.yml@v1
+    uses: EmilVorre/reuseable-workflows/.github/workflows/c-test.yml@v1
     needs: build
     with:
       c-standard: c17
       compiler: gcc
 
   package:
-    uses: EmilVorre/reuseable-workflows/.github/workflows/package/c.yml@v1
+    uses: EmilVorre/reuseable-workflows/.github/workflows/c-package.yml@v1
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     with:

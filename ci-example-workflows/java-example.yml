@@ -16,24 +16,24 @@ on:
 
 jobs:
   lint:
-    uses: EmilVorre/reuseable-workflows/.github/workflows/lint/java.yml@v1
+    uses: EmilVorre/reuseable-workflows/.github/workflows/java-lint.yml@v1
     with:
       java-version: "21"
 
   build:
-    uses: EmilVorre/reuseable-workflows/.github/workflows/build/java.yml@v1
+    uses: EmilVorre/reuseable-workflows/.github/workflows/java-build.yml@v1
     needs: lint
     with:
       java-version: "21"
 
   test:
-    uses: EmilVorre/reuseable-workflows/.github/workflows/test/java.yml@v1
+    uses: EmilVorre/reuseable-workflows/.github/workflows/java-test.yml@v1
     needs: build
     with:
       java-version: "21"
 
   package:
-    uses: EmilVorre/reuseable-workflows/.github/workflows/package/java.yml@v1
+    uses: EmilVorre/reuseable-workflows/.github/workflows/java-package.yml@v1
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     with:

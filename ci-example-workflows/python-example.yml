@@ -16,18 +16,18 @@ on:
 
 jobs:
   lint:
-    uses: EmilVorre/reuseable-workflows/.github/workflows/lint/python.yml@v1
+    uses: EmilVorre/reuseable-workflows/.github/workflows/python-lint.yml@v1
     with:
       python-version: "3.13"
 
   build:
-    uses: EmilVorre/reuseable-workflows/.github/workflows/build/python.yml@v1
+    uses: EmilVorre/reuseable-workflows/.github/workflows/python-build.yml@v1
     needs: lint
     with:
       python-version: "3.13"
 
   test:
-    uses: EmilVorre/reuseable-workflows/.github/workflows/test/python.yml@v1
+    uses: EmilVorre/reuseable-workflows/.github/workflows/python-test.yml@v1
     needs: build
     with:
       python-version: "3.13"
@@ -35,7 +35,7 @@ jobs:
       # coverage-threshold: 80
 
   package:
-    uses: EmilVorre/reuseable-workflows/.github/workflows/package/python.yml@v1
+    uses: EmilVorre/reuseable-workflows/.github/workflows/python-package.yml@v1
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     with:

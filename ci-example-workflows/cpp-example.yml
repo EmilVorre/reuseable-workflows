@@ -18,24 +18,24 @@ on:
 
 jobs:
   lint:
-    uses: EmilVorre/reuseable-workflows/.github/workflows/lint/cpp.yml@v1
+    uses: EmilVorre/reuseable-workflows/.github/workflows/cpp-lint.yml@v1
 
   build:
-    uses: EmilVorre/reuseable-workflows/.github/workflows/build/cpp.yml@v1
+    uses: EmilVorre/reuseable-workflows/.github/workflows/cpp-build.yml@v1
     needs: lint
     with:
       cpp-standard: c++23
       compiler: g++
 
   test:
-    uses: EmilVorre/reuseable-workflows/.github/workflows/test/cpp.yml@v1
+    uses: EmilVorre/reuseable-workflows/.github/workflows/cpp-test.yml@v1
     needs: build
     with:
       cpp-standard: c++23
       compiler: g++
 
   package:
-    uses: EmilVorre/reuseable-workflows/.github/workflows/package/cpp.yml@v1
+    uses: EmilVorre/reuseable-workflows/.github/workflows/cpp-package.yml@v1
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     with:

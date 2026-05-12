@@ -16,24 +16,24 @@ on:
 
 jobs:
   lint:
-    uses: EmilVorre/reuseable-workflows/.github/workflows/lint/csharp.yml@v1
+    uses: EmilVorre/reuseable-workflows/.github/workflows/csharp-lint.yml@v1
     with:
       dotnet-version: "9.0.x"
 
   build:
-    uses: EmilVorre/reuseable-workflows/.github/workflows/build/csharp.yml@v1
+    uses: EmilVorre/reuseable-workflows/.github/workflows/csharp-build.yml@v1
     needs: lint
     with:
       dotnet-version: "9.0.x"
 
   test:
-    uses: EmilVorre/reuseable-workflows/.github/workflows/test/csharp.yml@v1
+    uses: EmilVorre/reuseable-workflows/.github/workflows/csharp-test.yml@v1
     needs: build
     with:
       dotnet-version: "9.0.x"
 
   package:
-    uses: EmilVorre/reuseable-workflows/.github/workflows/package/csharp.yml@v1
+    uses: EmilVorre/reuseable-workflows/.github/workflows/csharp-package.yml@v1
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     with:

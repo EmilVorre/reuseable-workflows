@@ -16,24 +16,24 @@ on:
 
 jobs:
   lint:
-    uses: EmilVorre/reuseable-workflows/.github/workflows/lint/ts.yml@v1
+    uses: EmilVorre/reuseable-workflows/.github/workflows/ts-lint.yml@v1
     with:
       node-version: "22"
 
   build:
-    uses: EmilVorre/reuseable-workflows/.github/workflows/build/ts.yml@v1
+    uses: EmilVorre/reuseable-workflows/.github/workflows/ts-build.yml@v1
     needs: lint
     with:
       node-version: "22"
 
   test:
-    uses: EmilVorre/reuseable-workflows/.github/workflows/test/ts.yml@v1
+    uses: EmilVorre/reuseable-workflows/.github/workflows/ts-test.yml@v1
     needs: build
     with:
       node-version: "22"
 
   package:
-    uses: EmilVorre/reuseable-workflows/.github/workflows/package/ts.yml@v1
+    uses: EmilVorre/reuseable-workflows/.github/workflows/ts-package.yml@v1
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     with:
