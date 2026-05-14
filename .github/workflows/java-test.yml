@@ -21,7 +21,7 @@ jobs:
 
     steps:
       - name: Checkout the repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Detect build system
         id: detect
@@ -38,7 +38,7 @@ jobs:
 
       - name: Setup Java (Maven)
         if: ${{ steps.detect.outputs.kind == 'maven' }}
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: ${{ inputs.java-version }}
@@ -46,7 +46,7 @@ jobs:
 
       - name: Setup Java (Gradle)
         if: ${{ steps.detect.outputs.kind == 'gradle' }}
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: ${{ inputs.java-version }}
