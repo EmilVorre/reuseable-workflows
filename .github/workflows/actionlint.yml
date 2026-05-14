@@ -7,11 +7,16 @@ on:
   push:
     paths:
       - ".github/workflows/**"
+      - ".github/dependabot.yml"
       - "ci-example-workflows/**"
   pull_request:
     paths:
       - ".github/workflows/**"
+      - ".github/dependabot.yml"
       - "ci-example-workflows/**"
+
+permissions:
+  contents: read
 
 jobs:
   actionlint:
