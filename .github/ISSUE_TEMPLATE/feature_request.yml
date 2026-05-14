@@ -1,0 +1,51 @@
+name: Feature request
+description: Suggest a new reusable workflow, input, or improvement.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this for **new capabilities** or **meaningful changes** to existing workflows. Small fixes are fine as bug reports if something is broken.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to do in CI that these workflows do not support well today?
+      placeholder: e.g. We need to publish to GHCR with multiple tags, or add a lint step for …
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Sketch the workflow name, new inputs/outputs, or behavior you have in mind.
+      placeholder: |
+        - New workflow: `.github/workflows/…`
+        - Or extend `…` with input `…`
+    validations:
+      required: true
+
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Scope
+      description: Rough area (pick closest).
+      options:
+        - New language / stack
+        - Extend existing lint/build/test/package workflow
+        - Packaging / containers / registry
+        - Kubernetes deploy
+        - Documentation / examples (`ci-example-workflows`)
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered (optional)
+      description: Other approaches, upstream actions, or workarounds you considered.
