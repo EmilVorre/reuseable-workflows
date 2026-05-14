@@ -66,7 +66,7 @@ jobs:
     steps:
       # Download the repository code
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       # Determine the image name
       # Uses the input if provided, otherwise falls back to the repository name.
@@ -87,7 +87,7 @@ jobs:
       #   - ghcr.io/<owner>/<repo>:<short-commit-sha>
       - name: Generate image metadata
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ${{ steps.image.outputs.name }}
           tags: |
@@ -96,16 +96,16 @@ jobs:
 
       # Set up QEMU for cross-platform builds (optional but good practice)
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@v4
 
       # Set up Docker Buildx (required for advanced build features)
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       # Log in to GHCR using the built-in GitHub token
       # No secrets setup needed — this just works in any GitHub Actions workflow.
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -115,7 +115,7 @@ jobs:
       # Uses the Dockerfile from the repository.
       - name: Build and push image
         id: push
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v7
         with:
           context: ${{ inputs.context-path }}
           file: ${{ inputs.dockerfile-path }}
