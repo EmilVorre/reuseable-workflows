@@ -1,0 +1,73 @@
+name: Bug report
+description: Something in a reusable workflow failed or behaved incorrectly.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. The more detail you provide (especially the **called workflow file** and a **failing run link**), the faster we can narrow it down.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: What kind of workflow is involved?
+      options:
+        - Rust
+        - Go
+        - Python
+        - JavaScript / TypeScript
+        - Java
+        - C#
+        - C / C++
+        - Kubernetes deploy (k8s-deploy)
+        - Actionlint / repo CI
+        - Other / not sure
+    validations:
+      required: true
+
+  - type: input
+    id: workflow-file
+    attributes:
+      label: Reusable workflow path
+      description: File under `.github/workflows/` you `uses:` (e.g. `rust-package.yml`).
+      placeholder: e.g. rust-test.yml
+    validations:
+      required: true
+
+  - type: input
+    id: ref
+    attributes:
+      label: Pinned ref
+      description: Tag or SHA you pass after `@` when calling this repo (e.g. `v1`).
+      placeholder: e.g. v1
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: What happened?
+      description: Expected behavior vs what you saw. Include errors from the Actions log if you can.
+      placeholder: |
+        Expected: …
+        Actual: …
+        Log excerpt: …
+    validations:
+      required: true
+
+  - type: input
+    id: run-url
+    attributes:
+      label: Failing workflow run (optional)
+      description: Link to the GitHub Actions run in the **consumer** or **this** repo.
+      placeholder: https://github.com/…/actions/runs/…
+
+  - type: textarea
+    id: caller-snippet
+    attributes:
+      label: Caller workflow snippet (optional)
+      description: Redacted YAML showing how you invoke the reusable workflow (`uses`, `with`, `secrets`, `permissions`).
+      render: yaml
