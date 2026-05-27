@@ -11,9 +11,9 @@ on:
         type: string
         default: "1.26.2"
       golangci-lint-version:
-        description: "The version of golangci-lint to use (e.g. v1.65.0)"
+        description: "The version of golangci-lint to use (e.g. v2.12.2)"
         type: string
-        default: "v1.65.0"
+        default: "v2.12.2"
       working-directory:
         description: "The root directory for your Go project"
         type: string
@@ -39,7 +39,7 @@ jobs:
       # Run golangci-lint
       # This checks formatting, imports, common mistakes, and code style.
       - name: Run golangci-lint
-        uses: golangci/golangci-lint-action@v5
+        uses: golangci/golangci-lint-action@v9
         with:
           version: ${{ inputs.golangci-lint-version }}
           working-directory: ${{ inputs.working-directory }}
