@@ -52,11 +52,12 @@ jobs:
       # -race detects race conditions (concurrent code bugs) - highly recommended
       - name: Run tests
         working-directory: ${{ inputs.working-directory }}
-        run: go test \
-          ${{ inputs.enable-race-detection && '-race' || '' }} \
-          -coverprofile=coverage.out \
-          -covermode=atomic \
-          ./...
+        run: |
+          go test \
+            ${{ inputs.enable-race-detection && '-race' || '' }} \
+            -coverprofile=coverage.out \
+            -covermode=atomic \
+            ./...
 
       # Print a summary of test coverage to the workflow log
       - name: Show coverage report
